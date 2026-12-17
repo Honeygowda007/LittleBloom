@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -17,6 +16,8 @@ import * as SecureStore from "expo-secure-store";
 import { createPregnancyProfile } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { createShadow } from "../utils/shadow";
+import { showAlert } from "../utils/alert";
 
 export default function PregnancyProfileScreen() {
   const { language, t } = useLanguage();
@@ -34,14 +35,14 @@ export default function PregnancyProfileScreen() {
 
   const handleSave = async () => {
     if (!pregnancyWeek.trim()) {
-      Alert.alert(t.error, "Please enter your pregnancy week.");
+      showAlert(t.error, "Please enter your pregnancy week.");
       return;
     }
 
     const week = Number(pregnancyWeek);
 
     if (isNaN(week) || week < 1 || week > 42) {
-      Alert.alert(t.error, t.weekRangeNote);
+      showAlert(t.error, t.weekRangeNote);
       return;
     }
 
@@ -49,7 +50,7 @@ export default function PregnancyProfileScreen() {
       const match = dueDate.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
 
       if (!match) {
-        Alert.alert(t.error, "Please enter the due date in DD/MM/YYYY format.");
+        showAlert(t.error, "Please enter the due date in DD/MM/YYYY format.");
         return;
       }
 
@@ -61,7 +62,7 @@ export default function PregnancyProfileScreen() {
         parsedDate.getMonth() !== Number(month) - 1 ||
         parsedDate.getDate() !== Number(day)
       ) {
-        Alert.alert(t.error, "Please enter a valid calendar date.");
+        showAlert(t.error, "Please enter a valid calendar date.");
         return;
       }
     }
@@ -72,7 +73,7 @@ export default function PregnancyProfileScreen() {
       const token = await SecureStore.getItemAsync("authToken");
 
       if (!token) {
-        Alert.alert(t.error, "Please sign in again.", [
+        showAlert(t.error, "Please sign in again.", [
           {
             text: "OK",
             onPress: () => router.replace("/"),
@@ -99,7 +100,7 @@ export default function PregnancyProfileScreen() {
       const result = await createPregnancyProfile(token, profileData);
 
       if (result.success) {
-        Alert.alert(
+        showAlert(
           t.success + " 🌸",
           "Your pregnancy profile has been saved successfully.",
           [
@@ -110,11 +111,11 @@ export default function PregnancyProfileScreen() {
           ]
         );
       } else {
-        Alert.alert(t.error, result.message || "Something went wrong.");
+        showAlert(t.error, result.message || "Something went wrong.");
       }
     } catch (error) {
       console.error("Pregnancy profile error:", error);
-      Alert.alert(t.error, "Something went wrong while saving your profile.");
+      showAlert(t.error, "Something went wrong while saving your profile.");
     } finally {
       setLoading(false);
     }
@@ -383,11 +384,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 18,
     marginBottom: 22,
-    shadowColor: "#A96E80",
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    ...createShadow("#A96E80", 4, 0.06, 10, 2),
   },
   label: {
     fontSize: 13,
@@ -442,11 +439,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#A95D76",
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    ...createShadow("#A95D76", 4, 0.18, 8, 3),
   },
   disabledButton: {
     opacity: 0.7,

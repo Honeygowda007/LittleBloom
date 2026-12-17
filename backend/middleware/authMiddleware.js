@@ -31,4 +31,26 @@ const protect = (req, res, next) => {
   }
 };
 
+const optionalAuth = (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const token = authHeader.split(" ")[1];
+      if (token && token.trim().length > 10) {
+        try {
+          const decoded = jwt.verify(token.trim(), process.env.JWT_SECRET);
+          req.userId = decoded.userId;
+        } catch (err) {
+          req.userId = null;
+        }
+      }
+    }
+  } catch (error) {
+    req.userId = null;
+  }
+  next();
+};
+
 module.exports = protect;
+module.exports.protect = protect;
+module.exports.optionalAuth = optionalAuth;

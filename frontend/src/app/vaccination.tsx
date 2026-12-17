@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -23,7 +22,9 @@ import {
   scheduleVaccinationReminder,
 } from "../utils/appointmentVaccinationNotifications";
 import { useLanguage, AVAILABLE_LANGUAGES } from "../context/LanguageContext";
+import { createShadow } from "../utils/shadow";
 import { LanguageSelectorModal } from "../components/LanguageSelectorModal";
+import { showAlert } from "../utils/alert";
 
 type Vaccination = {
   _id: string;
@@ -133,7 +134,7 @@ export default function VaccinationScreen() {
       }
     } catch (err) {
       console.error("Error loading vaccinations:", err);
-      Alert.alert("Error", "Could not load vaccination records.");
+      showAlert("Error", "Could not load vaccination records.");
     } finally {
       setLoading(false);
     }
@@ -189,11 +190,11 @@ export default function VaccinationScreen() {
           const updatedRes = await updateVaccination(token, res.vaccination._id, true);
           const finalItem = updatedRes.success ? updatedRes.vaccination : res.vaccination;
           setPregnancyVaccines((prev) => [...prev, finalItem]);
-          Alert.alert("Recorded 🌸", `${vName} vaccine recorded successfully!`);
+          showAlert("Recorded 🌸", `${vName} vaccine recorded successfully!`);
         }
       }
     } catch {
-      Alert.alert("Error", "Unable to update vaccine record.");
+      showAlert("Error", "Unable to update vaccine record.");
     } finally {
       setSavingPreg(false);
     }
@@ -205,11 +206,11 @@ export default function VaccinationScreen() {
     const match = childDate.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
 
     if (!cleanName) {
-      Alert.alert("Vaccine Name Required", "Please enter or pick a vaccine name.");
+      showAlert("Vaccine Name Required", "Please enter or pick a vaccine name.");
       return;
     }
     if (!match) {
-      Alert.alert("Invalid Date", "Please enter the due date in DD-MM-YYYY format.");
+      showAlert("Invalid Date", "Please enter the due date in DD-MM-YYYY format.");
       return;
     }
 
@@ -238,15 +239,15 @@ export default function VaccinationScreen() {
         setChildName("");
         setChildDate("");
         setChildNotes("");
-        Alert.alert(
+        showAlert(
           "Reminder Scheduled 🧸",
           `Child reminder for ${cleanName} saved! You'll receive an alert before the due date.`
         );
       } else {
-        Alert.alert("Error", res.message || "Failed to save reminder.");
+        showAlert("Error", res.message || "Failed to save reminder.");
       }
     } catch {
-      Alert.alert("Error", "Network error saving reminder.");
+      showAlert("Error", "Network error saving reminder.");
     } finally {
       setSavingChild(false);
     }
@@ -268,12 +269,12 @@ export default function VaccinationScreen() {
         }
       }
     } catch {
-      Alert.alert("Error", "Unable to update status.");
+      showAlert("Error", "Unable to update status.");
     }
   };
 
   const deleteChildItem = (item: Vaccination) => {
-    Alert.alert("Delete Reminder?", `Remove ${item.name} from vaccine reminders?`, [
+    showAlert("Delete Reminder?", `Remove ${item.name} from vaccine reminders?`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -624,11 +625,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 5,
     paddingHorizontal: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 2,
-    elevation: 2,
+    ...createShadow("#000", 1, 0.08, 2, 2),
   },
   langPillText: {
     fontSize: 11,
@@ -653,9 +650,7 @@ const styles = StyleSheet.create({
   tabBtnActive: {
     backgroundColor: "#FFFFFF",
     elevation: 2,
-    shadowColor: "#B86D84",
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    ...createShadow("#B86D84", 2, 0.1, 4, 2),
   },
   tabBtnText: { fontSize: 12, fontWeight: "800", color: "#8E5F70" },
   tabBtnTextActive: { color: "#B86D84" },

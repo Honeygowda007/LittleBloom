@@ -3,7 +3,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import { Platform } from "react-native";
 import Constants from "expo-constants";
 
-const CURRENT_LAN_IP = "192.168.14.79";
+const CURRENT_LAN_IP = "192.168.9.59";
 
 export const getApiUrl = () => {
   if (Platform.OS === "web") {
@@ -622,6 +622,27 @@ export const getReports = async (token) => {
 
 export const uploadReport = async (token, report) => {
   try {
+    // 1. Web & Standard FormData Fallback
+    if (Platform.OS === "web" || !report.file || typeof report.file.createUploadTask !== "function") {
+      const formData = new FormData();
+      formData.append("file", report.file);
+      formData.append("title", report.title);
+      formData.append("category", report.category);
+      formData.append("reportDate", report.reportDate);
+
+      const response = await fetch(REPORTS_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json();
+      return data;
+    }
+
+    // 2. Native Mobile Expo FileSystem Upload
     const task = report.file.createUploadTask(REPORTS_URL, {
       httpMethod: "POST",
       uploadType: UploadType.MULTIPART,
@@ -957,14 +978,40 @@ export const deleteJournal = async (token, id) => {
    AI CHATBOT API FUNCTIONS
 ========================================================= */
 
-export const sendChatMessage = async (token, message, language = "English", history = []) => {
+export const sendChatMessage = async (param1, param2, param3, param4 = []) => {
   try {
+    let token = null;
+    let message = "";
+    let language = "English";
+    let history = [];
+
+    // Support both signatures:
+    // Signature A: (message, language, token, history)
+    // Signature B: (token, message, language, history)
+    const validLanguages = ["English", "Kannada", "Hindi", "Tamil", "Telugu"];
+    if (typeof param2 === "string" && validLanguages.includes(param2)) {
+      message = param1 || "";
+      language = param2 || "English";
+      token = param3 || null;
+      history = Array.isArray(param4) ? param4 : [];
+    } else {
+      token = param1 || null;
+      message = param2 || "";
+      language = param3 || "English";
+      history = Array.isArray(param4) ? param4 : [];
+    }
+
+    const headers = {
+      "Content-Type": "application/json",
+    };
+
+    if (token && typeof token === "string" && token.trim().length > 10) {
+      headers["Authorization"] = `Bearer ${token.trim()}`;
+    }
+
     const response = await fetch(`${API_URL}/chatbot/chat`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+      headers,
       body: JSON.stringify({ message, language, history }),
     });
 

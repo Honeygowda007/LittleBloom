@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
   Platform,
@@ -24,6 +23,7 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { SupportedLanguage } from "../i18n/translations";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { showAlert } from "../utils/alert";
 
 type JournalEntry = {
   _id: string;
@@ -148,7 +148,27 @@ export default function JournalScreen() {
     try {
       setPickingImage(true);
 
-      // Strategy 1: Use File.pickFileAsync from expo-file-system (native module already integrated in LittleBloom)
+      // Strategy 1: Web browser file picker
+      if (Platform.OS === "web" && typeof document !== "undefined") {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.onchange = (e: any) => {
+          const fileObj = e.target?.files?.[0];
+          if (fileObj) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+              const dataUrl = event.target?.result as string;
+              if (dataUrl) setPhoto(dataUrl);
+            };
+            reader.readAsDataURL(fileObj);
+          }
+        };
+        input.click();
+        return;
+      }
+
+      // Strategy 2: Use File.pickFileAsync from expo-file-system (native module)
       try {
         if (typeof File !== "undefined" && typeof File.pickFileAsync === "function") {
           const result = await File.pickFileAsync({
@@ -180,13 +200,13 @@ export default function JournalScreen() {
         console.warn("File.pickFileAsync attempt returned:", fileErr?.message || fileErr);
       }
 
-      // Strategy 2: If expo-image-picker native module is linked, try dynamically
+      // Strategy 3: If expo-image-picker native module is linked, try dynamically
       try {
         const ImagePickerModule = require("expo-image-picker");
         if (ImagePickerModule && typeof ImagePickerModule.launchImageLibraryAsync === "function") {
           const { status } = await ImagePickerModule.requestMediaLibraryPermissionsAsync();
           if (status !== "granted") {
-            Alert.alert(
+            showAlert(
               "Photos Permission Required",
               "Please allow photo library access to attach ultrasound scans or bump photos."
             );
@@ -215,33 +235,13 @@ export default function JournalScreen() {
         console.warn("Dynamic ImagePicker not available:", pickerErr?.message || pickerErr);
       }
 
-      // Strategy 3: Web browser file picker fallback
-      if (Platform.OS === "web" && typeof document !== "undefined") {
-        const input = document.createElement("input");
-        input.type = "file";
-        input.accept = "image/*";
-        input.onchange = (e: any) => {
-          const fileObj = e.target?.files?.[0];
-          if (fileObj) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              const dataUrl = event.target?.result as string;
-              if (dataUrl) setPhoto(dataUrl);
-            };
-            reader.readAsDataURL(fileObj);
-          }
-        };
-        input.click();
-        return;
-      }
-
-      Alert.alert(
+      showAlert(
         "Photo Picker Unavailable",
         "Unable to launch photo gallery on this device runtime."
       );
     } catch (err: any) {
       console.error("Error picking photo:", err);
-      Alert.alert("Photo Error", err?.message || "Could not select photo.");
+      showAlert("Photo Error", err?.message || "Could not select photo.");
     } finally {
       setPickingImage(false);
     }
@@ -249,7 +249,7 @@ export default function JournalScreen() {
 
   const handleSave = async () => {
     if (!title.trim() || !content.trim()) {
-      Alert.alert("Missing details", "Please provide a title and your thoughts.");
+      showAlert("Missing details", "Please provide a title and your thoughts.");
       return;
     }
 
@@ -277,17 +277,17 @@ export default function JournalScreen() {
         setMood("🌸");
         setPhoto(null);
       } else {
-        Alert.alert("Error", res.message || "Could not save journal entry.");
+        showAlert("Error", res.message || "Could not save journal entry.");
       }
     } catch {
-      Alert.alert("Error", "Network error saving journal entry.");
+      showAlert("Error", "Network error saving journal entry.");
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = (id: string) => {
-    Alert.alert(
+    showAlert(
       "Delete Entry",
       "Are you sure you want to remove this journal entry?",
       [
@@ -302,7 +302,7 @@ export default function JournalScreen() {
             if (res.success) {
               setJournals((prev) => prev.filter((j) => j._id !== id));
             } else {
-              Alert.alert("Error", res.message || "Failed to delete.");
+              showAlert("Error", res.message || "Failed to delete.");
             }
           },
         },

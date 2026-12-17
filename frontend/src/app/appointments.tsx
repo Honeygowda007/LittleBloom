@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -13,6 +12,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
+import { showAlert } from "../utils/alert";
 
 import {
   createAppointment,
@@ -81,7 +81,7 @@ export default function Appointments() {
       const token = await SecureStore.getItemAsync("authToken");
 
       if (!token) {
-        Alert.alert(
+        showAlert(
           "Login Required",
           "Please login again to view your appointments."
         );
@@ -95,7 +95,7 @@ export default function Appointments() {
       if (response.success) {
         setAppointments(response.appointments || []);
       } else {
-        Alert.alert(
+        showAlert(
           "Unable to Load",
           response.message || "Could not load appointments."
         );
@@ -103,7 +103,7 @@ export default function Appointments() {
     } catch (error) {
       console.error("Load appointments error:", error);
 
-      Alert.alert(
+      showAlert(
         "Error",
         "Something went wrong while loading appointments."
       );
@@ -119,7 +119,7 @@ export default function Appointments() {
   // Save appointment and schedule a phone reminder.
   const saveAppointment = async () => {
     if (!doctorName.trim() || !date.trim() || !time.trim()) {
-      Alert.alert(
+      showAlert(
         "Missing Information",
         "Please enter the doctor name, date and time."
       );
@@ -132,7 +132,7 @@ export default function Appointments() {
       const token = await SecureStore.getItemAsync("authToken");
 
       if (!token) {
-        Alert.alert(
+        showAlert(
           "Login Required",
           "Your login session was not found. Please login again."
         );
@@ -146,7 +146,7 @@ export default function Appointments() {
         dateParts.length !== 3 ||
         !/^\d{2}-\d{2}-\d{4}$/.test(date.trim())
       ) {
-        Alert.alert(
+        showAlert(
           "Invalid Date",
           "Please enter the date as DD-MM-YYYY, for example 25-12-2026."
         );
@@ -166,7 +166,7 @@ export default function Appointments() {
         parsedDate.getMonth() !== Number(month) - 1 ||
         parsedDate.getDate() !== Number(day)
       ) {
-        Alert.alert(
+        showAlert(
           "Invalid Date",
           "Please enter a valid calendar date."
         );
@@ -218,12 +218,12 @@ export default function Appointments() {
         setNotes("");
         setShowForm(false);
 
-        Alert.alert(
+        showAlert(
           "Appointment Saved 💗",
           "Your appointment has been added successfully. If notifications are permitted and the appointment time is valid, a phone reminder will be scheduled."
         );
       } else {
-        Alert.alert(
+        showAlert(
           "Unable to Save",
           response.message || "Could not save appointment."
         );
@@ -231,7 +231,7 @@ export default function Appointments() {
     } catch (error) {
       console.error("Save appointment error:", error);
 
-      Alert.alert(
+      showAlert(
         "Error",
         "Something went wrong while saving the appointment."
       );
@@ -242,7 +242,7 @@ export default function Appointments() {
 
   // Delete appointment and cancel its scheduled phone reminder.
   const deleteAppointment = (id: string) => {
-    Alert.alert(
+    showAlert(
       "Delete Appointment",
       "Are you sure you want to delete this appointment?",
       [
@@ -258,7 +258,7 @@ export default function Appointments() {
               const token = await SecureStore.getItemAsync("authToken");
 
               if (!token) {
-                Alert.alert(
+                showAlert(
                   "Login Required",
                   "Please login again."
                 );
@@ -288,12 +288,12 @@ export default function Appointments() {
                   );
                 }
 
-                Alert.alert(
+                showAlert(
                   "Deleted",
                   "Appointment deleted successfully."
                 );
               } else {
-                Alert.alert(
+                showAlert(
                   "Unable to Delete",
                   response.message || "Could not delete appointment."
                 );
@@ -301,7 +301,7 @@ export default function Appointments() {
             } catch (error) {
               console.error("Delete appointment error:", error);
 
-              Alert.alert(
+              showAlert(
                 "Error",
                 "Something went wrong while deleting the appointment."
               );

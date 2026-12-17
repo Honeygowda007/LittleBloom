@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -18,6 +17,8 @@ import * as SecureStore from "expo-secure-store";
 import { loginUser } from "../../services/api";
 import { useLanguage, AVAILABLE_LANGUAGES } from "../context/LanguageContext";
 import { LanguageSelectorModal } from "../components/LanguageSelectorModal";
+import { createShadow } from "../utils/shadow";
+import { showAlert } from "../utils/alert";
 
 export default function LoginScreen() {
   const { t, language } = useLanguage();
@@ -28,7 +29,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email.trim() || !password) {
-      Alert.alert(t.error || "Missing information", "Please enter your email and password.");
+      showAlert(t.error || "Missing information", "Please enter your email and password.");
       return;
     }
 
@@ -39,7 +40,7 @@ export default function LoginScreen() {
     setLoading(false);
 
     if (!result.success) {
-      Alert.alert(t.error || "Login failed", result.message);
+      showAlert(t.error || "Login failed", result.message);
       return;
     }
 
@@ -52,7 +53,7 @@ export default function LoginScreen() {
 
       router.push("/mode-selection");
     } catch (error) {
-      Alert.alert(
+      showAlert(
         t.error || "Login error",
         "Login succeeded, but we could not save your session."
       );
@@ -185,11 +186,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingVertical: 7,
     paddingHorizontal: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+    ...createShadow("#000", 1, 0.08, 3, 2),
   },
 
   langToggleIcon: {
@@ -248,14 +245,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 24,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
+    ...createShadow("#000", 4, 0.08, 12, 4),
   },
 
   welcome: {

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -15,6 +14,8 @@ import * as SecureStore from "expo-secure-store";
 import { getChildProfile, updateChildProfile } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { createShadow } from "../utils/shadow";
+import { showAlert } from "../utils/alert";
 
 export default function GrowthScreen() {
   const { language, t } = useLanguage();
@@ -51,7 +52,7 @@ export default function GrowthScreen() {
       (h !== null && (!Number.isFinite(h) || h <= 0)) ||
       (w !== null && (!Number.isFinite(w) || w <= 0))
     ) {
-      Alert.alert(t.checkMeasurements, t.enterValidMeasurements);
+      showAlert(t.checkMeasurements, t.enterValidMeasurements);
       return;
     }
     setSaving(true);
@@ -63,7 +64,7 @@ export default function GrowthScreen() {
       }
       const current = await getChildProfile(token);
       if (!current.success) {
-        Alert.alert(t.error, current.message || "Please try again.");
+        showAlert(t.error, current.message || "Please try again.");
         return;
       }
       const result = await updateChildProfile(token, {
@@ -72,13 +73,13 @@ export default function GrowthScreen() {
         weight: w,
       });
       if (result.success) {
-        Alert.alert(t.growthUpdated, t.growthSaved);
+        showAlert(t.growthUpdated, t.growthSaved);
         router.back();
       } else {
-        Alert.alert(t.error, result.message || "Please try again.");
+        showAlert(t.error, result.message || "Please try again.");
       }
     } catch {
-      Alert.alert(t.error, "Could not save these measurements.");
+      showAlert(t.error, "Could not save these measurements.");
     } finally {
       setSaving(false);
     }
@@ -189,11 +190,7 @@ const s = StyleSheet.create({
     backgroundColor: "white",
     borderRadius: 20,
     padding: 20,
-    shadowColor: "#4F9588",
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    ...createShadow("#4F9588", 4, 0.08, 10, 3),
   },
   label: { fontWeight: "700", color: "#315D57", marginTop: 12, marginBottom: 8, fontSize: 14 },
   input: {

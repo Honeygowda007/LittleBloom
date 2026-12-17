@@ -1,7 +1,10 @@
-
-import * as Notifications from "expo-notifications";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+
+const Notifications =
+  Platform.OS !== "web"
+    ? (require("expo-notifications") as typeof import("expo-notifications"))
+    : null;
 
 const STORAGE_KEY = "littlebloomAppointmentVaccinationReminders";
 
@@ -16,14 +19,16 @@ type Reminder = {
 };
 
 // Display notifications while the app is open.
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+if (Notifications) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+}
 
 async function getSavedReminders(): Promise<Record<string, string>> {
   try {
@@ -42,6 +47,10 @@ async function saveReminders(reminders: Record<string, string>) {
 }
 
 export async function requestReminderPermission(): Promise<boolean> {
+  if (Platform.OS === "web" || !Notifications) {
+    return false;
+  }
+
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
       name: "LittleBloom reminders",
@@ -62,6 +71,10 @@ export async function requestReminderPermission(): Promise<boolean> {
 export async function cancelAppointmentVaccinationReminder(
   key: string
 ) {
+  if (Platform.OS === "web" || !Notifications) {
+    return;
+  }
+
   const reminders = await getSavedReminders();
   const notificationId = reminders[key];
 
@@ -79,6 +92,10 @@ async function scheduleReminder(
   key: string,
   reminder: Reminder
 ) {
+  if (Platform.OS === "web" || !Notifications) {
+    return null;
+  }
+
   // Cancel the old reminder before scheduling an updated one.
   await cancelAppointmentVaccinationReminder(key);
 

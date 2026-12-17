@@ -1,7 +1,6 @@
 import { syncMedicineNotifications } from "../utils/medicineNotifications";
 import React, { useEffect, useState } from "react";
 import {
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -19,6 +18,7 @@ import {
 } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { showAlert } from "../utils/alert";
 
 type Medicine = {
   id: string;
@@ -116,7 +116,7 @@ if (response.success) {
 }
 
       } catch {
-        Alert.alert("Error", "Unable to load your saved medicines.");
+        showAlert("Error", "Unable to load your saved medicines.");
       } finally {
         setLoading(false);
       }
@@ -175,7 +175,7 @@ if (response.success) {
 
   const saveMedicine = async () => {
     if (!name.trim() || !dosage.trim()) {
-      Alert.alert(
+      showAlert(
         "Missing Information",
         "Please enter the medicine name and dosage."
       );
@@ -186,7 +186,7 @@ if (response.success) {
     const endISO = toISODate(endDate);
 
     if (startDate.trim() && !startISO) {
-      Alert.alert(
+      showAlert(
         "Invalid Start Date",
         "Enter a valid date in DD/MM/YYYY format, for example 15/02/2027."
       );
@@ -194,7 +194,7 @@ if (response.success) {
     }
 
     if (endDate.trim() && !endISO) {
-      Alert.alert(
+      showAlert(
         "Invalid End Date",
         "Enter a valid date in DD/MM/YYYY format, for example 15/02/2027."
       );
@@ -202,7 +202,7 @@ if (response.success) {
     }
 
     if (startISO && endISO && endISO < startISO) {
-      Alert.alert(
+      showAlert(
         "Invalid Date Range",
         "The end date cannot be earlier than the start date."
       );
@@ -215,7 +215,7 @@ if (response.success) {
       .map((time) => time.trim());
 
     if (selectedTimes.some((time) => !time)) {
-      Alert.alert(
+      showAlert(
         "Missing Reminder Time",
         "Please fill in every reminder time."
       );
@@ -228,7 +228,7 @@ if (response.success) {
       const token = await SecureStore.getItemAsync("authToken");
 
       if (!token) {
-        Alert.alert("Session Expired", "Please sign in again.");
+        showAlert("Session Expired", "Please sign in again.");
         router.replace("/");
         return;
       }
@@ -246,7 +246,7 @@ if (response.success) {
       const response = await createMedicine(token, medicineData);
 
       if (!response.success || !response.medicine) {
-        Alert.alert(
+        showAlert(
           "Unable to Save",
           response.message || "Please try again."
         );
@@ -266,12 +266,12 @@ await syncMedicineNotifications(updatedMedicines);
       resetForm();
       setShowForm(false);
 
-      Alert.alert(
+      showAlert(
         "Medicine Saved 💗",
         "Your medicine has been saved successfully."
       );
     } catch {
-      Alert.alert(
+      showAlert(
         "Error",
         "Unable to save your medicine. Please try again."
       );
@@ -281,7 +281,7 @@ await syncMedicineNotifications(updatedMedicines);
   };
 
   const deleteMedicine = (id: string) => {
-    Alert.alert(
+    showAlert(
       "Delete Medicine",
       "Do you want to remove this medicine?",
       [
@@ -297,7 +297,7 @@ await syncMedicineNotifications(updatedMedicines);
               const token = await SecureStore.getItemAsync("authToken");
 
               if (!token) {
-                Alert.alert("Session Expired", "Please sign in again.");
+                showAlert("Session Expired", "Please sign in again.");
                 router.replace("/");
                 return;
               }
@@ -305,7 +305,7 @@ await syncMedicineNotifications(updatedMedicines);
               const response = await deleteMedicineAPI(token, id);
 
               if (!response.success) {
-                Alert.alert(
+                showAlert(
                   "Unable to Delete",
                   response.message || "Please try again."
                 );
@@ -321,11 +321,11 @@ setMedicines(updatedMedicines);
 
 await syncMedicineNotifications(updatedMedicines);
 
-Alert.alert("Deleted", "Medicine removed successfully.");
+showAlert("Deleted", "Medicine removed successfully.");
 
                 
             } catch {
-              Alert.alert("Error", "Unable to delete this medicine.");
+              showAlert("Error", "Unable to delete this medicine.");
             }
           },
         },

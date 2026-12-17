@@ -19,6 +19,7 @@ import { useLanguage, AVAILABLE_LANGUAGES } from "../context/LanguageContext";
 import { LanguageSelectorModal } from "../components/LanguageSelectorModal";
 import { OnboardingPermissionsModal } from "../components/OnboardingPermissionsModal";
 import { SupportedLanguage, TranslationKeys } from "../i18n/translations";
+import { createShadow } from "../utils/shadow";
 
 type User = {
   name?: string;
@@ -972,6 +973,9 @@ const pregnancyStyles = StyleSheet.create({
   scrollContent: {
     padding: 20,
     paddingBottom: 40,
+    width: "100%",
+    maxWidth: 900,
+    alignSelf: "center",
   },
 
   header: {
@@ -991,11 +995,7 @@ const pregnancyStyles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 12,
     marginRight: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+    ...createShadow("#000", 1, 0.08, 3, 2),
   },
 
   langToggleIcon: {
@@ -1396,6 +1396,9 @@ const childStyles = StyleSheet.create({
   scrollContent: {
     padding: 20,
     paddingBottom: 40,
+    width: "100%",
+    maxWidth: 900,
+    alignSelf: "center",
   },
 
   header: {
@@ -1415,11 +1418,7 @@ const childStyles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 12,
     marginRight: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+    ...createShadow("#000", 1, 0.08, 3, 2),
   },
 
   langToggleIcon: {
@@ -1548,11 +1547,7 @@ const childStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     minHeight: 102,
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 5,
+    ...createShadow("#000", 2, 0.04, 5, 2),
   },
 
   growthIcon: {
@@ -1589,11 +1584,7 @@ const childStyles = StyleSheet.create({
     marginBottom: 12,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 5,
+    ...createShadow("#000", 2, 0.04, 5, 2),
   },
 
   featureCardWide: {
@@ -1776,11 +1767,7 @@ const childStyles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
+    ...createShadow("#000", 2, 0.04, 4, 2),
   },
 
   bottomIcon: {

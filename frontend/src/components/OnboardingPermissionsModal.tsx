@@ -9,9 +9,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import * as Notifications from "expo-notifications";
 import { SupportedLanguage, TRANSLATIONS } from "../i18n/translations";
 import { AVAILABLE_LANGUAGES, useLanguage } from "../context/LanguageContext";
+import { createShadow } from "../utils/shadow";
 
 interface OnboardingPermissionsModalProps {
   visible: boolean;
@@ -49,6 +49,7 @@ export const OnboardingPermissionsModal: React.FC<OnboardingPermissionsModalProp
         return;
       }
 
+      const Notifications = require("expo-notifications") as typeof import("expo-notifications");
       const { status } = await Notifications.requestPermissionsAsync({
         ios: {
           allowAlert: true,
@@ -249,11 +250,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 18,
     marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
+    ...createShadow("#000", 2, 0.05, 6, 2),
   },
   cardHeaderRow: {
     flexDirection: "row",
@@ -362,11 +359,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: "center",
     marginTop: 10,
-    shadowColor: "#C47A91",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
+    ...createShadow("#C47A91", 4, 0.3, 8, 4),
   },
   finishBtnText: {
     color: "#FFFFFF",

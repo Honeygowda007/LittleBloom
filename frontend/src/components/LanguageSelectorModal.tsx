@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { SupportedLanguage } from "../i18n/translations";
 import { AVAILABLE_LANGUAGES, useLanguage } from "../context/LanguageContext";
+import { createShadow } from "../utils/shadow";
 
 interface LanguageSelectorModalProps {
   visible: boolean;
@@ -108,11 +109,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 24,
     padding: 22,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 8,
+    ...createShadow("#000", 4, 0.15, 10, 8),
   },
   header: {
     flexDirection: "row",

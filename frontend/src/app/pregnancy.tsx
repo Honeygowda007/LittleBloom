@@ -14,6 +14,7 @@ import { getPregnancyProfile } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import { SupportedLanguage } from "../i18n/translations";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { createShadow } from "../utils/shadow";
 
 type WeekMaternalInfo = {
   week: number;
@@ -927,9 +928,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 16,
     elevation: 2,
-    shadowColor: "#B86D84",
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
+    ...createShadow("#B86D84", 2, 0.15, 6, 3),
   },
   heroEmoji: { fontSize: 32 },
   heroDetails: { flex: 1 },

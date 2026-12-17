@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import { useLanguage } from "../context/LanguageContext";
 import { SupportedLanguage } from "../i18n/translations";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { createShadow } from "../utils/shadow";
 
 type FoodCategory = {
   name: string;
@@ -392,10 +393,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     marginBottom: 14,
     elevation: 1,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    ...createShadow("#000", 2, 0.05, 5, 2),
   },
   iconContainer: {
     width: 48,

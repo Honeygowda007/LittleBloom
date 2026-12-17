@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import { useLanguage } from "../context/LanguageContext";
 import { SupportedLanguage } from "../i18n/translations";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { createShadow } from "../utils/shadow";
 
 type Nutrient = {
   name: string;
@@ -637,10 +638,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     marginBottom: 14,
     elevation: 1,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    ...createShadow("#000", 2, 0.04, 5, 1),
   },
   iconContainer: {
     width: 48,
@@ -759,10 +757,7 @@ const styles = StyleSheet.create({
     padding: 18,
     marginBottom: 16,
     elevation: 1,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 2 },
+    ...createShadow("#000", 2, 0.04, 5, 1),
   },
   trimesterHeader: {
     flexDirection: "row",

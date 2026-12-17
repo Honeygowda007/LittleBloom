@@ -5,7 +5,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Alert,
   ActivityIndicator,
 } from "react-native";
 import { router } from "expo-router";
@@ -17,6 +16,7 @@ import {
 } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { showAlert } from "../utils/alert";
 
 export default function ModeSelection() {
   const { t, language } = useLanguage();
@@ -29,7 +29,7 @@ export default function ModeSelection() {
 
   const continueToApp = async () => {
     if (!selectedMode) {
-      Alert.alert(
+      showAlert(
         t.chooseYourMode,
         t.selectJourneyDesc
       );
@@ -118,7 +118,7 @@ export default function ModeSelection() {
         error
       );
 
-      Alert.alert(
+      showAlert(
         t.error,
         "We could not check your profile. Please try again."
       );

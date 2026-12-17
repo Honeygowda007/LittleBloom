@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -18,6 +17,7 @@ import * as SecureStore from "expo-secure-store";
 import { registerUser } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { showAlert } from "../utils/alert";
 
 export default function RegisterScreen() {
   const { language, t } = useLanguage();
@@ -33,22 +33,22 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     if (!name.trim() || !email.trim() || !phone.trim() || !password) {
-      Alert.alert(t.error, "Please fill in all required fields.");
+      showAlert(t.error, "Please fill in all required fields.");
       return;
     }
 
     if (phone.length < 10) {
-      Alert.alert(t.error, "Please enter a valid phone number.");
+      showAlert(t.error, "Please enter a valid phone number.");
       return;
     }
 
     if (password.length < 6) {
-      Alert.alert(t.error, "Password must contain at least 6 characters.");
+      showAlert(t.error, "Password must contain at least 6 characters.");
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert(t.error, "Passwords do not match.");
+      showAlert(t.error, "Passwords do not match.");
       return;
     }
 
@@ -67,7 +67,7 @@ export default function RegisterScreen() {
     setLoading(false);
 
     if (!result.success) {
-      Alert.alert(t.error, result.message || "Registration failed");
+      showAlert(t.error, result.message || "Registration failed");
       return;
     }
 
@@ -78,7 +78,7 @@ export default function RegisterScreen() {
         JSON.stringify(result.user)
       );
 
-      Alert.alert(
+      showAlert(
         "Welcome to Little Bloom 🌸",
         "Your account has been created successfully. Please sign in.",
         [
@@ -89,7 +89,7 @@ export default function RegisterScreen() {
         ]
       );
     } catch (error) {
-      Alert.alert(
+      showAlert(
         t.error,
         "Account created, but we could not save your session."
       );
@@ -294,6 +294,9 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 22,
     elevation: 4,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
   sectionTitle: {
     fontSize: 20,

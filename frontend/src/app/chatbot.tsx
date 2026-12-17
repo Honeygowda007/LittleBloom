@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sendChatMessage } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import { SupportedLanguage } from "../i18n/translations";
+import { createShadow } from "../utils/shadow";
 
 type Message = {
   id: string;
@@ -502,8 +503,16 @@ export default function ChatbotScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#FFF8FA" },
-  keyboardContainer: { flex: 1 },
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#FFF8FA",
+    alignItems: "center",
+  },
+  keyboardContainer: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 860,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -597,11 +606,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
     borderWidth: 1,
     borderColor: "#F7E6EC",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    ...createShadow("#000", 1, 0.04, 3, 1),
   },
   botTagRow: {
     flexDirection: "row",
@@ -696,11 +701,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "#F7E6EC",
     zIndex: 20,
-    elevation: 5,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: -2 },
-    shadowRadius: 4,
+    ...createShadow("#000", -2, 0.05, 4, 5),
   },
   inputWrapper: {
     flex: 1,

@@ -2,7 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
@@ -17,11 +18,15 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Security
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    contentSecurityPolicy: false,
+  })
+);
 
-
-// CORS
-app.use(cors());
+// CORS - allow both local web browser and mobile apps
+app.use(cors({ origin: true, credentials: true }));
 
 // JSON body parser with support for image uploads
 app.use(express.json({ limit: "15mb" }));

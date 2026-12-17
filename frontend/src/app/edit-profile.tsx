@@ -8,7 +8,6 @@ import {
   TextInput,
   ScrollView,
   ActivityIndicator,
-  Alert,
 } from "react-native";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
@@ -21,6 +20,7 @@ import {
 } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { showAlert } from "../utils/alert";
 
 type Mode = "pregnancy" | "child";
 
@@ -128,7 +128,7 @@ export default function EditProfile() {
       }
     } catch (error) {
       console.log("Load edit profile error:", error);
-      Alert.alert(t.error, "Unable to load your profile.");
+      showAlert(t.error, "Unable to load your profile.");
     } finally {
       setLoading(false);
     }
@@ -151,12 +151,12 @@ export default function EditProfile() {
       if (mode === "pregnancy") {
         const week = Number(pregnancyWeek);
         if (!pregnancyWeek || week < 1 || week > 42) {
-          Alert.alert(t.error, t.weekRangeNote);
+          showAlert(t.error, t.weekRangeNote);
           return;
         }
 
         if (dueDate && !validateDate(dueDate)) {
-          Alert.alert(t.error, "Please use YYYY-MM-DD format for date.");
+          showAlert(t.error, "Please use YYYY-MM-DD format for date.");
           return;
         }
 
@@ -175,7 +175,7 @@ export default function EditProfile() {
         });
 
         if (result.success) {
-          Alert.alert(
+          showAlert(
             t.success + " 🌸",
             "Your profile has been updated successfully.",
             [
@@ -186,16 +186,16 @@ export default function EditProfile() {
             ]
           );
         } else {
-          Alert.alert(t.error, result.message || "Something went wrong.");
+          showAlert(t.error, result.message || "Something went wrong.");
         }
       } else {
         if (!childName.trim()) {
-          Alert.alert(t.error, t.childName + " is required.");
+          showAlert(t.error, t.childName + " is required.");
           return;
         }
 
         if (!dateOfBirth || !validateDate(dateOfBirth)) {
-          Alert.alert(t.error, "Please enter the date of birth in YYYY-MM-DD format.");
+          showAlert(t.error, "Please enter the date of birth in YYYY-MM-DD format.");
           return;
         }
 
@@ -212,7 +212,7 @@ export default function EditProfile() {
         });
 
         if (result.success) {
-          Alert.alert(
+          showAlert(
             t.success + " 🌱",
             "Your profile has been updated successfully.",
             [
@@ -223,12 +223,12 @@ export default function EditProfile() {
             ]
           );
         } else {
-          Alert.alert(t.error, result.message || "Something went wrong.");
+          showAlert(t.error, result.message || "Something went wrong.");
         }
       }
     } catch (error) {
       console.log("Save profile error:", error);
-      Alert.alert(t.error, "Unable to update your profile.");
+      showAlert(t.error, "Unable to update your profile.");
     } finally {
       setSaving(false);
     }

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -17,6 +16,8 @@ import * as SecureStore from "expo-secure-store";
 import { createChildProfile } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { createShadow } from "../utils/shadow";
+import { showAlert } from "../utils/alert";
 
 export default function ChildProfileScreen() {
   const { language, t } = useLanguage();
@@ -40,19 +41,19 @@ export default function ChildProfileScreen() {
 
   const handleSave = async () => {
     if (!childName.trim()) {
-      Alert.alert(t.error, t.childName + " is required.");
+      showAlert(t.error, t.childName + " is required.");
       return;
     }
 
     if (!dateOfBirth.trim()) {
-      Alert.alert(t.error, t.dateOfBirth + " is required.");
+      showAlert(t.error, t.dateOfBirth + " is required.");
       return;
     }
 
     const dateMatch = dateOfBirth.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
 
     if (!dateMatch) {
-      Alert.alert(t.error, "Please enter the date in DD-MM-YYYY format.");
+      showAlert(t.error, "Please enter the date in DD-MM-YYYY format.");
       return;
     }
 
@@ -64,7 +65,7 @@ export default function ChildProfileScreen() {
       parsedDate.getMonth() !== Number(month) - 1 ||
       parsedDate.getDate() !== Number(day)
     ) {
-      Alert.alert(t.error, "Please enter a valid calendar date.");
+      showAlert(t.error, "Please enter a valid calendar date.");
       return;
     }
 
@@ -74,7 +75,7 @@ export default function ChildProfileScreen() {
       const token = await SecureStore.getItemAsync("authToken");
 
       if (!token) {
-        Alert.alert(t.error, "Please sign in again.", [
+        showAlert(t.error, "Please sign in again.", [
           {
             text: "OK",
             onPress: () => router.replace("/"),
@@ -96,7 +97,7 @@ export default function ChildProfileScreen() {
       const result = await createChildProfile(token, profileData);
 
       if (result.success) {
-        Alert.alert(
+        showAlert(
           t.success + " 🌱",
           t.growthSaved,
           [
@@ -107,11 +108,11 @@ export default function ChildProfileScreen() {
           ]
         );
       } else {
-        Alert.alert(t.error, result.message || "Something went wrong.");
+        showAlert(t.error, result.message || "Something went wrong.");
       }
     } catch (error) {
       console.error("Child profile error:", error);
-      Alert.alert(t.error, "Something went wrong while saving the child profile.");
+      showAlert(t.error, "Something went wrong while saving the child profile.");
     } finally {
       setLoading(false);
     }
@@ -392,11 +393,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 18,
     marginBottom: 22,
-    shadowColor: "#4D8278",
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    ...createShadow("#4D8278", 4, 0.06, 10, 2),
   },
   label: {
     fontSize: 13,
@@ -478,11 +475,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#4E8C80",
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    ...createShadow("#4E8C80", 4, 0.18, 8, 3),
   },
   disabledButton: {
     opacity: 0.7,

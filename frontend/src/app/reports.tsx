@@ -4,7 +4,6 @@ import { fetch as expoFetch } from "expo/fetch";
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -26,6 +25,7 @@ import {
 } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { showAlert } from "../utils/alert";
 
 type Report = {
   _id: string;
@@ -171,14 +171,14 @@ export default function ReportsScreen() {
       if (response.success) {
         setReports(response.reports || []);
       } else {
-        Alert.alert(
+        showAlert(
           "Reports",
           response.message || "Unable to load reports."
         );
       }
     } catch (error) {
       console.error("Load reports error:", error);
-      Alert.alert("Error", "Unable to load your medical reports.");
+      showAlert("Error", "Unable to load your medical reports.");
     } finally {
       setLoading(false);
     }
@@ -192,6 +192,34 @@ export default function ReportsScreen() {
 
   const chooseFile = async () => {
     try {
+      if (Platform.OS === "web") {
+        if (typeof document !== "undefined") {
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = "application/pdf,image/jpeg,image/png";
+          input.onchange = (e: any) => {
+            const file = e.target?.files?.[0];
+            if (!file) return;
+
+            if (file.size > MAX_FILE_SIZE) {
+              showAlert(
+                "File too large",
+                "Choose a PDF or image smaller than 5 MB."
+              );
+              return;
+            }
+
+            setSelectedFile(file);
+
+            if (!title.trim()) {
+              setTitle(file.name.replace(/\.[^/.]+$/, ""));
+            }
+          };
+          input.click();
+        }
+        return;
+      }
+
       const result = await File.pickFileAsync({
         mimeTypes: [
           "application/pdf",
@@ -208,7 +236,7 @@ export default function ReportsScreen() {
       const file = result.result;
 
       if (file.size > MAX_FILE_SIZE) {
-        Alert.alert(
+        showAlert(
           "File too large",
           "Choose a PDF or image smaller than 5 MB."
         );
@@ -224,7 +252,7 @@ export default function ReportsScreen() {
           "image/png",
         ].includes(mimeType)
       ) {
-        Alert.alert(
+        showAlert(
           "Unsupported file",
           "Please choose a PDF, JPG, JPEG, or PNG file."
         );
@@ -239,7 +267,7 @@ export default function ReportsScreen() {
     } catch (error) {
       console.error("File selection error:", error);
 
-      Alert.alert(
+      showAlert(
         "File selection failed",
         error instanceof Error
           ? error.message
@@ -250,12 +278,12 @@ export default function ReportsScreen() {
 
   const handleUpload = async () => {
     if (!title.trim()) {
-      Alert.alert("Missing title", "Enter a title for this report.");
+      showAlert("Missing title", "Enter a title for this report.");
       return;
     }
 
     if (!selectedFile) {
-      Alert.alert("No file selected", "Please select a PDF or image.");
+      showAlert("No file selected", "Please select a PDF or image.");
       return;
     }
 
@@ -263,7 +291,7 @@ export default function ReportsScreen() {
       convertDDMMYYYYToISO(reportDate);
 
     if (!formattedDateForBackend) {
-      Alert.alert(
+      showAlert(
         "Invalid date",
         "Enter a real calendar date in DD-MM-YYYY format, for example 11-10-2026."
       );
@@ -291,14 +319,14 @@ export default function ReportsScreen() {
       });
 
       if (!response?.success) {
-        Alert.alert(
+        showAlert(
           "Upload failed",
           response?.message || "The server could not upload your report."
         );
         return;
       }
 
-      Alert.alert("Success", "Your report has been uploaded.");
+      showAlert("Success", "Your report has been uploaded.");
 
       setTitle("");
       setCategory("Blood Test");
@@ -309,7 +337,7 @@ export default function ReportsScreen() {
     } catch (error) {
       console.error("Report upload error:", error);
 
-      Alert.alert(
+      showAlert(
         "Upload failed",
         error instanceof Error
           ? error.message
@@ -334,19 +362,6 @@ export default function ReportsScreen() {
 
       const url = getReportFileUrl(report._id, action);
 
-      const response = await expoFetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        const message = await response.text();
-        throw new Error(
-          message || `Request failed (${response.status})`
-        );
-      }
-
       const safeName = report.originalName.replace(
         /[^a-zA-Z0-9._-]/g,
         "_"
@@ -363,6 +378,51 @@ export default function ReportsScreen() {
         ? safeName
         : `${safeName}.${extension}`;
 
+      if (Platform.OS === "web") {
+        const webResponse = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!webResponse.ok) {
+          const message = await webResponse.text();
+          throw new Error(
+            message || `Request failed (${webResponse.status})`
+          );
+        }
+
+        const blob = await webResponse.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        if (action === "download" && typeof document !== "undefined") {
+          const link = document.createElement("a");
+          link.href = blobUrl;
+          link.download = finalName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        } else if (typeof window !== "undefined") {
+          window.open(blobUrl, "_blank");
+        }
+
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        return;
+      }
+
+      const response = await expoFetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(
+          message || `Request failed (${response.status})`
+        );
+      }
+
       const localFile = new File(
         Paths.cache,
         `${Date.now()}-${finalName}`
@@ -375,7 +435,7 @@ export default function ReportsScreen() {
       const canShare = await Sharing.isAvailableAsync();
 
       if (!canShare) {
-        Alert.alert(
+        showAlert(
           "File ready",
           `The report was retrieved and saved temporarily as ${finalName}.`
         );
@@ -396,7 +456,7 @@ export default function ReportsScreen() {
     } catch (error) {
       console.error("Report retrieval error:", error);
 
-      Alert.alert(
+      showAlert(
         "Report unavailable",
         error instanceof Error
           ? error.message
@@ -406,7 +466,7 @@ export default function ReportsScreen() {
   };
 
   const confirmDelete = (report: Report) => {
-    Alert.alert(
+    showAlert(
       "Delete report",
       `Delete "${report.title}"? This cannot be undone.`,
       [
@@ -430,7 +490,7 @@ export default function ReportsScreen() {
               );
 
               if (!response.success) {
-                Alert.alert(
+                showAlert(
                   "Delete failed",
                   response.message || "Unable to delete report."
                 );
@@ -441,10 +501,10 @@ export default function ReportsScreen() {
                 current.filter((item) => item._id !== report._id)
               );
 
-              Alert.alert("Deleted", "The report has been deleted.");
+              showAlert("Deleted", "The report has been deleted.");
             } catch (error) {
               console.error("Delete report error:", error);
-              Alert.alert("Error", "Unable to delete this report.");
+              showAlert("Error", "Unable to delete this report.");
             }
           },
         },

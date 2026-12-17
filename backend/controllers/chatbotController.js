@@ -154,7 +154,7 @@ Strict Responsibilities:
     }
   }
 
-  // 4. Autonomous Integrated Neural AI (Primary Model: openai-fast)
+  // 4. Autonomous Integrated Neural AI (Fast Pollinations query with 4s timeout)
   try {
     const aiPrompt = `${systemPrompt}\n\nUser Question:\n"${userMessage}"`;
 
@@ -165,7 +165,7 @@ Strict Responsibilities:
         messages: [{ role: "user", content: aiPrompt }],
         model: "openai-fast",
       }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(4000),
     });
 
     if (res.ok) {
@@ -174,29 +174,7 @@ Strict Responsibilities:
       if (text) return text;
     }
   } catch (err) {
-    console.warn("Integrated AI Primary call failed, trying backup:", err.message);
-  }
-
-  // 5. Autonomous Integrated Neural AI (Backup Model: generic text router)
-  try {
-    const aiPrompt = `${systemPrompt}\n\nUser Question:\n"${userMessage}"`;
-
-    const res = await fetch("https://text.pollinations.ai/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: [{ role: "user", content: aiPrompt }],
-      }),
-      signal: AbortSignal.timeout(25000),
-    });
-
-    if (res.ok) {
-      const raw = await res.text();
-      const text = cleanAIOutput(raw);
-      if (text) return text;
-    }
-  } catch (backupErr) {
-    console.warn("Integrated AI Backup call failed:", backupErr.message);
+    // Graceful fast skip to XLM-RoBERTa engine
   }
 
   return null;
@@ -1059,26 +1037,13 @@ exports.chatWithAssistant = async (req, res) => {
       });
     }
 
-    // 2. Built-in Multilingual Indic NLP & Transformer Engine
-    if (targetLanguage !== "English") {
-      const multilingualResult = processMultilingualQuestion(message, context, targetLanguage);
-      return res.status(200).json({
-        success: true,
-        reply: multilingualResult.reply,
-        category: multilingualResult.intent,
-        detectedLanguage: targetLanguage,
-        mode: context.mode,
-      });
-    }
-
-    // English deep maternal intelligence fallback
-    const expert = generateExpertResponse(message, context, targetLanguage);
-
+    // 2. Built-in Multilingual Indic & XLM-RoBERTa Maternal Intelligence Engine
+    const multilingualResult = await processMultilingualQuestion(message, context, targetLanguage);
     return res.status(200).json({
       success: true,
-      reply: expert.reply,
-      category: expert.category,
-      detectedLanguage: "English",
+      reply: multilingualResult.reply,
+      category: multilingualResult.intent,
+      detectedLanguage: multilingualResult.detectedLanguage,
       mode: context.mode,
     });
   } catch (error) {

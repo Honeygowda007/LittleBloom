@@ -1,0 +1,13 @@
+{
+  "name": "littlebloom-workspace",
+  "version": "1.0.0",
+  "description": "LittleBloom Maternal & Childcare App",
+  "scripts": {
+    "backend": "cd backend && npm start",
+    "backend:dev": "cd backend && npm run dev",
+    "frontend": "cd frontend && npx expo start -c",
+    "frontend:web": "cd frontend && npx expo start --web",
+    "web": "cd frontend && npx expo start --web",
+    "mobile": "cd frontend && npx expo start -c"
+  }
+}

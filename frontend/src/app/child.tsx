@@ -5,6 +5,7 @@ import * as SecureStore from "expo-secure-store";
 import { useLanguage } from "../context/LanguageContext";
 import { SupportedLanguage } from "../i18n/translations";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { createShadow } from "../utils/shadow";
 
 type Milestone = { id: string; title: string; detail: string; icon: string; done: boolean };
 const KEY = "childMilestones";
@@ -294,11 +295,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     flexDirection: "row",
     alignItems: "center",
-    shadowColor: "#315D57",
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
+    ...createShadow("#315D57", 3, 0.04, 8, 1),
   },
   cardDone: { backgroundColor: "#F0F8F4" },
   cardIcon: {

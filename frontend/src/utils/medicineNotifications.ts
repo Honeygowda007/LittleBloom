@@ -1,5 +1,9 @@
+import { Platform } from "react-native";
 
-import * as Notifications from "expo-notifications";
+const Notifications =
+  Platform.OS !== "web"
+    ? (require("expo-notifications") as typeof import("expo-notifications"))
+    : null;
 
 export type MedicineReminder = {
   id: string;
@@ -10,14 +14,16 @@ export type MedicineReminder = {
   endDate: string;
 };
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+if (Notifications) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+}
 
 function parseTime(value: string): { hour: number; minute: number } | null {
   const match = value.trim().match(
@@ -68,6 +74,10 @@ function parseDate(value: string): Date | null {
 export async function syncMedicineNotifications(
   medicines: MedicineReminder[]
 ): Promise<boolean> {
+  if (Platform.OS === "web" || !Notifications) {
+    return false;
+  }
+
   try {
     const existing =
       await Notifications.getAllScheduledNotificationsAsync();

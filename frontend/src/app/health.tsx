@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
-  Alert,
   ActivityIndicator,
 } from "react-native";
 import { router } from "expo-router";
@@ -20,6 +19,7 @@ import {
 } from "../../services/api";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelectorModal from "../components/LanguageSelectorModal";
+import { showAlert } from "../utils/alert";
 
 type HealthRecord = {
   _id: string;
@@ -123,7 +123,7 @@ export default function Health() {
         error
       );
 
-      Alert.alert(
+      showAlert(
         "Error",
         "Unable to load health data."
       );
@@ -177,7 +177,7 @@ export default function Health() {
         !sleepHours &&
         !notes
       ) {
-        Alert.alert(
+        showAlert(
           "Add health information",
           "Please enter at least one health detail."
         );
@@ -251,7 +251,7 @@ export default function Health() {
         );
 
       if (result.success) {
-        Alert.alert(
+        showAlert(
           "Saved successfully 🌸",
           "Your health record has been saved."
         );
@@ -264,7 +264,7 @@ export default function Health() {
           mode
         );
       } else {
-        Alert.alert(
+        showAlert(
           "Unable to save",
           result.message ||
             "Something went wrong."
@@ -276,7 +276,7 @@ export default function Health() {
         error
       );
 
-      Alert.alert(
+      showAlert(
         "Error",
         "Unable to save health record."
       );
@@ -288,7 +288,7 @@ export default function Health() {
   const removeRecord = (
     recordId: string
   ) => {
-    Alert.alert(
+    showAlert(
       "Delete health record?",
       "This health record will be permanently removed.",
       [
@@ -325,7 +325,7 @@ export default function Health() {
                   )
                 );
               } else {
-                Alert.alert(
+                showAlert(
                   "Unable to delete",
                   result.message ||
                     "Something went wrong."
@@ -337,7 +337,7 @@ export default function Health() {
                 error
               );
 
-              Alert.alert(
+              showAlert(
                 "Error",
                 "Unable to delete health record."
               );
